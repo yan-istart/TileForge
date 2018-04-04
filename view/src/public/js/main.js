@@ -519,14 +519,23 @@ var exportMapFn = function (map) {
  */
 var hideAllControls = function () {
     $('.controls').hide();
+    $('.tools').removeClass("active");
 }
 
 /**
  * 显示控件
  */
-var showControl = function (controlId) {
+var showControl = function (control, controlId) {
     hideAllControls();
+    $(control).addClass("active");
     $(controlId).show();
+}
+
+/**
+ * 激活控件
+ */
+var activeControl = function () {
+
 }
 
 /**
