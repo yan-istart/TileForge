@@ -131,5 +131,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
-[未发布 / Unreleased]: https://github.com/your-username/tileforge/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/your-username/tileforge/releases/tag/v1.0.0 
+[未发布 / Unreleased]: https://github.com/yan-istart/TileForge/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/yan-istart/TileForge/releases/tag/v1.0.0 

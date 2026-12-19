@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Java](https://img.shields.io/badge/Java-8+-blue.svg)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-1.5.9-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![GitHub stars](https://img.shields.io/github/stars/your-username/tileforge.svg)](https://github.com/your-username/tileforge/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/yan-istart/TileForge.svg)](https://github.com/yan-istart/TileForge/stargazers)
 
 🚀 专业的瓦片地图解决方案，将超大像素图片精工锻造成高效瓦片系统，支持理论上无限像素图片的流畅展示和交互操作。
 
@@ -43,7 +43,7 @@ TileForge 是一个专为处理超大像素静态图片而设计的专业瓦片�
 
 1. **克隆项目**
 ```bash
-git clone https://github.com/your-username/tileforge.git
+git clone https://github.com/yan-istart/TileForge.git
 cd tileforge
 ```
 
@@ -129,9 +129,25 @@ tileforge/
 ### 🆘 支持
 
 如果您遇到问题或有建议，请：
-- 查看 [Issues](https://github.com/your-username/tileforge/issues)
+- 查看 [Issues](https://github.com/yan-istart/TileForge/issues)
 - 创建新的 Issue
-- 发送邮件至: your-email@example.com
+- QQ：410561938
+- 邮箱：410561938@qq.com
+
+如果这个项目帮到了你，欢迎自愿请我喝杯咖啡。打赏完全自愿。
+
+<table>
+  <tr>
+    <th align="center">微信</th>
+    <th align="center">支付宝</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="./docs/sponsor/wechat.png" alt="微信" width="180" /></td>
+    <td align="center"><img src="./docs/sponsor/alipay.png" alt="支付宝" width="180" /></td>
+  </tr>
+</table>
+
+更多说明见 [SUPPORT.md](./SUPPORT.md)。
 
 ---
 
@@ -169,7 +185,7 @@ TileForge is a professional tile mapping solution designed for handling ultra-hi
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/your-username/tileforge.git
+git clone https://github.com/yan-istart/TileForge.git
 cd tileforge
 ```
 
@@ -212,6 +228,22 @@ This project is licensed under the [MIT License](LICENSE).
 ### 🆘 Support
 
 If you encounter issues or have suggestions:
-- Check [Issues](https://github.com/your-username/tileforge/issues)
+- Check [Issues](https://github.com/yan-istart/TileForge/issues)
 - Create a new Issue
-- Email us at: your-email@example.com
+- QQ: 410561938
+- Email: 410561938@qq.com
+
+If this project helped you, you are welcome to buy me a coffee. Donations are voluntary.
+
+<table>
+  <tr>
+    <th align="center">微信</th>
+    <th align="center">支付宝</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="./docs/sponsor/wechat.png" alt="微信" width="180" /></td>
+    <td align="center"><img src="./docs/sponsor/alipay.png" alt="支付宝" width="180" /></td>
+  </tr>
+</table>
+
+Details: [SUPPORT.md](./SUPPORT.md)

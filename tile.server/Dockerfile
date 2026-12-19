@@ -2,7 +2,7 @@
 FROM openjdk:8-jdk-alpine
 
 # 设置维护者信息
-LABEL maintainer="your-email@example.com"
+LABEL maintainer="410561938@qq.com"
 LABEL description="TileForge Tile Server - 专业瓦片地图解决方案"
 LABEL version="1.0.0"
 

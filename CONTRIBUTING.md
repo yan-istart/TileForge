@@ -14,7 +14,7 @@ Thank you for your interest in contributing to TileForge! We welcome contributio
 
 如果您发现了bug，请：
 
-1. 首先检查 [现有的 Issues](https://github.com/your-username/tileforge/issues) 确认问题尚未被报告
+1. 首先检查 [现有的 Issues](https://github.com/yan-istart/TileForge/issues) 确认问题尚未被报告
 2. 创建新的 Issue，包含以下信息：
    - 详细的问题描述
    - 重现步骤
@@ -158,7 +158,8 @@ Closes #123
 ### 📞 联系方式
 
 - GitHub Issues: 报告问题和功能请求
-- 邮件: your-email@example.com
+- 邮件: 410561938@qq.com
+- QQ: 410561938
 - 讨论区: 技术讨论和问答
 
 ---
@@ -171,7 +172,7 @@ Closes #123
 
 If you find a bug, please:
 
-1. Check [existing Issues](https://github.com/your-username/tileforge/issues) first
+1. Check [existing Issues](https://github.com/yan-istart/TileForge/issues) first
 2. Create a new Issue with:
    - Detailed problem description
    - Steps to reproduce
@@ -315,5 +316,6 @@ Look for Issues labeled "good first issue" - these are usually suitable for new 
 ### 📞 Contact
 
 - GitHub Issues: Report problems and feature requests
-- Email: your-email@example.com
+- Email: 410561938@qq.com
+- QQ: 410561938
 - Discussions: Technical discussions and Q&A 
