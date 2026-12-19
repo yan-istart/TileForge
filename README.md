@@ -1,136 +1,96 @@
-# TileForge - 专业瓦片地图解决方案
+# TileForge
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Java](https://img.shields.io/badge/Java-8+-blue.svg)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-1.5.9-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![GitHub stars](https://img.shields.io/github/stars/yan-istart/TileForge.svg)](https://github.com/yan-istart/TileForge/stargazers)
+把一张特别大的静态图片切成多级小图，再在浏览器里按地图方式缩放、拖动查看。
 
-🚀 专业的瓦片地图解决方案，将超大像素图片精工锻造成高效瓦片系统，支持理论上无限像素图片的流畅展示和交互操作。
+普通网页和看图软件会直接打开整张图。NASA 星空图、医院影像这类单张图可以到几百 GB，在线通常打不开，本机一次加载也容易卡死。TileForge 先切片，浏览器只取当前看到的那一块。
 
 [English](#english) | [中文](#chinese)
 
 ## 中文 {#chinese}
 
-### 📋 项目简介
+### 它解决什么问题
 
-TileForge 是一个专为处理超大像素静态图片而设计的专业瓦片地图解决方案。它采用先进的瓦片锻造技术，能够高效处理理论上无限像素的图片（目前支持最大 2,147,483,648 像素），并提供丰富的前端交互功能。项目名称寓意着将原始大图"锻造"成精细的瓦片系统，为用户提供流畅的浏览体验。
+- **适合**：一张图大到无法直接在线预览，例如超大星空图、扫描长图、医学影像
+- **第一次成功**：切完一张本地图后，打开查看页，能拖动和缩放这张图
+- **不适合**：普通小图，或需要在线地图底图的 GIS 项目
 
-### ✨ 主要特性
+当前版本会先把整张原图读进内存再切片。几百 GB 的原图还不能直接交给这一版处理。能在本机打开、并且内存放得下的大图，可以按下面的步骤预览。
 
-#### 后端服务 (Java)
-- 🔧 **瓦片切片**: 采用标准瓦片地图切片算法
-- 💾 **多存储支持**: 本地存储 + 阿里云OSS云存储
-- 📈 **高性能**: 支持超大像素图片处理
-- 🌐 **RESTful API**: 提供完整的API接口
-- 📚 **Swagger文档**: 内置API文档支持
+### 使用前准备
 
-#### 前端展示 (JavaScript + OpenLayers)
-- 🎨 **绘制工具**: 支持多种形状绘制和标记
-- 🎮 **WebGL渲染**: 支持透明度、灰度、亮度等颜色渲染
-- 🔒 **区域控制**: 缩放、拖拽、显示区域边界控制
-- 📸 **截图功能**: 当前显示区域截图并上传
-- 🖱️ **交互友好**: 流畅的用户交互体验
+- **JDK 8**。这个工程按 Java 8 编译和启动。
+- **Gradle 4.x**。仓库里没有 `gradlew`。本机用 Gradle 4.10.3 验证过。更新的 Gradle 不一定能构建这个旧工程。
+- 一张边长大于 256 像素的本地图片。
+- 一个已经存在的输出目录，用来存放切好的瓦片。
 
-### 🚀 快速开始
+服务端口是 **8080**。
 
-#### 环境要求
+### 启动服务
 
-- Java 8+
-- Gradle 4+
-- Node.js (用于前端开发)
-
-#### 安装步骤
-
-1. **克隆项目**
 ```bash
 git clone https://github.com/yan-istart/TileForge.git
-cd tileforge
+cd TileForge/tile.server
+gradle bootRun
 ```
 
-2. **后端服务部署**
+看到 `Started Application` 后，服务已经起来。
+
+### 第一次切片并查看
+
+1. 建一个输出目录，例如 `/tmp/tileforge-tiles`。
+2. 提交切片。把路径换成你的图片和目录：
+
 ```bash
-cd tile.server
-# 开发环境
-./gradlew bootRun
-
-# 生产环境构建
-./gradlew build -Pprofile=prod
+mkdir -p /tmp/tileforge-tiles
+curl "http://127.0.0.1:8080/source/tiles/handleImage?localFilePath=/path/to/source.jpg&baseDir=/tmp/tileforge-tiles"
 ```
 
-3. **前端部署**
+3. 接口会马上返回。等到状态变成完成：
+
 ```bash
-cd view
-# 可以使用任何HTTP服务器，如：
-python -m http.server 8080
-# 或
-npx serve .
+curl "http://127.0.0.1:8080/source/current"
 ```
 
-#### 配置说明
+看到 `"status":"ready"` 后，打开：
 
-在 `tile.server/src/main/resources/application.properties` 中配置：
-
-```properties
-# 服务端口
-server.port=8080
-
-# 阿里云OSS配置（可选）
-aliyun.oss.endpoint=your-endpoint
-aliyun.oss.accessKeyId=your-access-key
-aliyun.oss.accessKeySecret=your-secret-key
-aliyun.oss.bucketName=your-bucket
+```text
+http://127.0.0.1:8080/index
 ```
 
-### 📖 使用说明
+页面上方应显示正在查看的图片名。你可以拖动、缩放。工具栏可以标绘，也可以上传当前画面截图。
 
-#### API文档
+如果页面还提示正在切片，等几秒再刷新。服务重启后需要重新切片，查看页才会重新知道当前图片。
 
-启动服务后，访问 Swagger UI 查看完整API文档：
-```
-http://localhost:8080/swagger-ui.html
-```
+### 常用接口
 
-#### 主要API端点
+| 接口 | 作用 |
+| --- | --- |
+| `GET /source/tiles/handleImage?localFilePath=...&baseDir=...` | 按本机路径切片，瓦片写到 `baseDir` |
+| `GET /source/current` | 查看当前图片名、最大层级和是否切完 |
+| `GET /source/tiles/{imageId}/{zLevel}/{xy}` | 读取一张本地瓦片 |
+| `GET /area` | 读取已保存的标注区域 |
+| `POST /area/save` | 保存标注区域 |
+| `GET /area/del?areaId=...` | 删除标注区域 |
+| `POST /snapshot/upload` | 接收查看页截图 |
 
-- `POST /api/source` - 上传原始图片
-- `GET /api/tiles/{z}/{x}/{y}` - 获取瓦片
-- `POST /api/snapshot` - 创建截图
-- `GET /api/area` - 获取区域信息
+`baseDir` 必须是已存在的目录。`imageId` 是文件名去掉后缀。标注和截图目前保存在服务内存中，重启后会丢失。
 
-#### 前端使用
+### 目录说明
 
-1. 在浏览器中打开 `view/index.html`
-2. 上传或选择要展示的图片
-3. 使用工具栏进行绘制、标记等操作
-4. 支持缩放、拖拽等交互
-
-### 🏗️ 项目结构
-
-```
-tileforge/
-├── tile.server/          # Java后端服务
-│   ├── src/main/java/    # Java源码
-│   ├── src/main/resources/ # 配置文件
-│   └── build.gradle      # Gradle构建文件
-├── view/                 # 前端页面
-│   ├── src/             # 前端源码
-│   └── public/          # 静态资源
-└── README.md            # 项目文档
+```text
+TileForge/
+├── tile.server/     # Java 服务、切片和查看页
+├── view/            # 另一份前端，接口地址已改为 8080
+└── README.md
 ```
 
-### 🤝 贡献指南
+优先打开服务自带的 `http://127.0.0.1:8080/index`。
 
-我们欢迎所有形式的贡献！请查看 [CONTRIBUTING.md](CONTRIBUTING.md) 了解详细信息。
+`Dockerfile` 仍引用缺失的 `gradlew`，并把构建文件写成了 `gradle.build`。`docker-compose.yml` 还挂载了缺失的 `application-prod.properties` 和 `redis.conf`。它们还不能当作直接安装方式。
 
-### 📄 许可证
+### 支持
 
-本项目采用 [MIT License](LICENSE) 许可证。
-
-### 🆘 支持
-
-如果您遇到问题或有建议，请：
-- 查看 [Issues](https://github.com/yan-istart/TileForge/issues)
-- 创建新的 Issue
+- Issues: https://github.com/yan-istart/TileForge/issues
 - QQ：410561938
 - 邮箱：410561938@qq.com
 
@@ -149,101 +109,63 @@ tileforge/
 
 更多说明见 [SUPPORT.md](./SUPPORT.md)。
 
+许可证：[MIT License](LICENSE)
+
 ---
 
 ## English {#english}
 
-### 📋 Project Description
+TileForge cuts one very large static image into tiles, then lets you pan and zoom it in the browser like a map.
 
-TileForge is a professional tile mapping solution designed for handling ultra-high-resolution static images with efficient visualization and interactive operations. The name represents the concept of "forging" large images into precise tile systems for optimal performance.
+A normal web page or image viewer tries to open the whole file. A single NASA sky image or hospital scan can be hundreds of gigabytes, which usually cannot be previewed online. TileForge serves only the tiles in the current view.
 
-### ✨ Key Features
+### What success looks like
 
-#### Backend Service (Java)
-- 🔧 **Tile Slicing**: Standard tile map slicing algorithm
-- 💾 **Multi-Storage**: Local storage + Aliyun OSS cloud storage
-- 📈 **High Performance**: Support for unlimited pixel images (currently up to 2,147,483,648 pixels)
-- 🌐 **RESTful API**: Complete API interface
-- 📚 **Swagger Documentation**: Built-in API documentation
+Cut one local image, wait until `/source/current` reports `ready`, then open `/index` and pan the picture.
 
-#### Frontend Display (JavaScript + OpenLayers)
-- 🎨 **Drawing Tools**: Support for various shapes and annotations
-- 🎮 **WebGL Rendering**: Transparency, grayscale, brightness rendering
-- 🔒 **Area Control**: Zoom, drag, display boundary controls
-- 📸 **Screenshot**: Current display area screenshot and upload
-- 🖱️ **User-Friendly**: Smooth user interaction experience
+This version still loads the whole source image into memory before cutting. A hundreds-of-gigabytes file is the problem this design is for, but this version cannot ingest that file yet.
 
-### 🚀 Quick Start
+### Requirements
 
-#### Requirements
+- JDK 8
+- Gradle 4.x. This repository does not include `gradlew`. Gradle 4.10.3 was used for the local check.
+- A source image larger than 256 pixels on the long side
+- An existing output directory
 
-- Java 8+
-- Gradle 4+
-- Node.js (for frontend development)
+The default port is **8080**.
 
-#### Installation
+### Start, cut, and view
 
-1. **Clone the repository**
 ```bash
 git clone https://github.com/yan-istart/TileForge.git
-cd tileforge
+cd TileForge/tile.server
+gradle bootRun
 ```
 
-2. **Backend service deployment**
 ```bash
-cd tile.server
-# Development
-./gradlew bootRun
-
-# Production build
-./gradlew build -Pprofile=prod
+mkdir -p /tmp/tileforge-tiles
+curl "http://127.0.0.1:8080/source/tiles/handleImage?localFilePath=/path/to/source.jpg&baseDir=/tmp/tileforge-tiles"
+curl "http://127.0.0.1:8080/source/current"
 ```
 
-3. **Frontend deployment**
-```bash
-cd view
-# Use any HTTP server, such as:
-python -m http.server 8080
-# or
-npx serve .
-```
+When the status is `ready`, open `http://127.0.0.1:8080/index`.
 
-### 📖 Usage
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /source/tiles/handleImage` | Cut a local image into `baseDir` |
+| `GET /source/current` | Show the current image and whether cutting finished |
+| `GET /source/tiles/{imageId}/{zLevel}/{xy}` | Read one local tile |
+| `GET /area` / `POST /area/save` / `GET /area/del` | Read, save, or delete annotations |
+| `POST /snapshot/upload` | Accept a viewer screenshot |
 
-#### API Documentation
+Annotations and screenshots stay in memory and disappear after restart. Docker and CI files are still not a working install path.
 
-Access Swagger UI for complete API documentation after starting the service:
-```
-http://localhost:8080/swagger-ui.html
-```
+### Support
 
-### 🤝 Contributing
-
-We welcome all forms of contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
-
-### 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
-
-### 🆘 Support
-
-If you encounter issues or have suggestions:
-- Check [Issues](https://github.com/yan-istart/TileForge/issues)
-- Create a new Issue
+- Issues: https://github.com/yan-istart/TileForge/issues
 - QQ: 410561938
 - Email: 410561938@qq.com
 
-If this project helped you, you are welcome to buy me a coffee. Donations are voluntary.
-
-<table>
-  <tr>
-    <th align="center">微信</th>
-    <th align="center">支付宝</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="./docs/sponsor/wechat.png" alt="微信" width="180" /></td>
-    <td align="center"><img src="./docs/sponsor/alipay.png" alt="支付宝" width="180" /></td>
-  </tr>
-</table>
-
 Details: [SUPPORT.md](./SUPPORT.md)
+
+License: [MIT License](LICENSE)

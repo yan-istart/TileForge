@@ -24,7 +24,7 @@ import java.util.Optional;
 @Log4j2
 public abstract class AliyunOSS extends BaseStorageService {
 
-    protected String endpoint = "oss-cn-hangzhou.aliyuncs.com";
+    protected String endpoint = "";
     protected String accessKeyId = "";
     protected String accessKeySecret = "";
     private String bucketName = "**********";

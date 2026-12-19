@@ -1,15 +1,13 @@
------服务端启动
-java -jar xxx.jar
------
-1.请求图片
-1.1.进入http://127.0.0.1:19797/doc.html
-1.2.点击进入：/source/tiles/handleImage 中的"在线调试"标签
-1.3.输入两个参数，提交后，服务端后台切图
-localFilePath:/Users/dongyan/Downloads/source/thumbnail4.jpg
-baseDir:/Users/dongyan/Downloads/source/tiles
-eg: http://127.0.0.1:19797/source/tiles/handleImage?localFilePath=%2FUsers%2Fdongyan%2FDownloads%2Foriginal%2F4_6827_13793.jpg&baseDir=%2FUsers%2Fdongyan%2FDownloads%2Ftiles
-1.4.点击"发送"
-1.5.等待切片完成，提示"zoom level 1 cut done!"
-查看对应的瓦片本地文件夹是否存在为1的文件夹
+先启动 tile.server，默认端口是 8080。
 
-2.chrome打开http://127.0.0.1:19797/index
+1. 建一个已存在的输出目录。
+2. 调用切片接口：
+   http://127.0.0.1:8080/source/tiles/handleImage?localFilePath=/path/to/source.jpg&baseDir=/path/to/tiles
+3. 查询状态：
+   http://127.0.0.1:8080/source/current
+   看到 status 为 ready 后，打开：
+   http://127.0.0.1:8080/index
+
+查看页会读取当前切片任务，并从 /source/tiles/{imageId}/{zLevel}/{xy} 加载本地瓦片。
+
+view/ 目录里的独立前端也会请求 8080。优先使用服务自带的 /index。

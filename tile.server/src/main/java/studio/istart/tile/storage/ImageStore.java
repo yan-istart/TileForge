@@ -1,92 +1,78 @@
 package studio.istart.tile.storage;
 
 import lombok.extern.log4j.Log4j2;
-import studio.istart.framework.storage.AliyunOSS;
-import studio.istart.framework.storage.StorageObject;
 import studio.istart.tile.component.ImageLoader;
 import studio.istart.tile.model.ZoomLevel;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Paths;
-import java.util.Optional;
 
 /**
+ * 把瓦片写到本地目录，并按同一目录读回。
+ * 下级金字塔依赖上级瓦片文件，所以保存和读取必须走同一套本地路径。
+ *
  * @author DongYan
  * @version 1.0.0
  * @since 1.8
  */
 @Log4j2
-public class ImageStore extends AliyunOSS implements BaseTileImageStoreService {
+public class ImageStore implements BaseTileImageStoreService {
 
-    private String baseDir;
+    private final String baseDir;
 
-    public ImageStore() {
-
-    }
-
-    @Deprecated
+    /**
+     * 使用调用方传入的本地根目录保存和读取瓦片。
+     *
+     * @param baseDir 已存在的瓦片根目录
+     */
     public ImageStore(String baseDir) {
         this.baseDir = baseDir;
     }
 
-    @Override
-    protected String getBucketName() {
-        return "medical2018";
-    }
-
+    /**
+     * 将一张瓦片写成 {@code baseDir/imageId/z/x_y.jpg}。
+     *
+     * @param tileImage 瓦片图像
+     * @param imageId 图片名称，不含后缀
+     * @param z 缩放层级
+     * @param x 横向瓦片序号
+     * @param y 纵向瓦片序号
+     */
     @Override
     public void save(BufferedImage tileImage, String imageId, ZoomLevel z, int x, int y) {
         log.info("save :{},{},{},{}", imageId, z.getLevel(), x, y);
-        ossSave(tileImage, imageId, z, x, y);
+        File dir = ImageLoader.tilesDir(baseDir, imageId, z);
+        File target = Paths.get(dir.getPath(), x + "_" + y + ".jpg").toFile();
+        try {
+            if (!ImageIO.write(tileImage, "JPG", target)) {
+                throw new IllegalStateException("无法写出瓦片 " + target.getPath());
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("无法写出瓦片 " + target.getPath(), e);
+        }
     }
 
-    private String fileName(String imageId, ZoomLevel z, int x, int y) {
-        return imageId + "_" + z.getLevel() + "_" + x + "_" + y + ".jpg";
-    }
-
+    /**
+     * 读取先前保存的本地瓦片，供下级缩放合并使用。
+     *
+     * @param imageId 图片名称，不含后缀
+     * @param z 缩放层级
+     * @param x 横向瓦片序号
+     * @param y 纵向瓦片序号
+     * @return 瓦片文件流；调用方负责关闭
+     */
     @Override
     public InputStream load(String imageId, ZoomLevel z, int x, int y) {
-
-        Optional<StorageObject> storageObjectOptional = Optional.empty();
-        String fileName = fileName(imageId, z, x, y);
-        System.out.println("load :" + fileName);
+        File file = Paths.get(baseDir, imageId, String.valueOf(z.getLevel()), x + "_" + y + ".jpg").toFile();
         try {
-            storageObjectOptional = loadAsResource(fileName);
+            return new FileInputStream(file);
         } catch (IOException e) {
-            log.error(e.getMessage(), e);
-        }
-        if (storageObjectOptional.isPresent()) {
-            return storageObjectOptional.get().getContent();
-        } else {
-            throw new IllegalStateException("can't found the file by " + imageId);
-        }
-    }
-
-    public void ossSave(BufferedImage tileImage, String imageId, ZoomLevel z, int x, int y) {
-        String fileName = fileName(imageId, z, x, y);
-        System.out.println("save :" + fileName);
-        try {
-            ByteArrayOutputStream os = new ByteArrayOutputStream();
-            ImageIO.write(tileImage, "JPG", os);
-            InputStream is = new ByteArrayInputStream(os.toByteArray());
-            store(is, fileName);
-        } catch (IOException e) {
-            log.error(e.getMessage(), e);
-        }
-    }
-
-    @Deprecated
-    public void localSave(BufferedImage tileImage, String imageId, ZoomLevel z, int x, int y) {
-        String tileTemplate = "{x}_{y}.jpg";
-        String tileName = tileTemplate.replace("{x}", String.valueOf(x))
-                .replace("{y}", String.valueOf(y));
-        File dir = ImageLoader.tilesDir(baseDir, imageId, z);
-        try {
-            ImageIO.write(tileImage, "JPG", Paths.get(dir.getPath(), tileName).toFile());
-        } catch (IOException e) {
-            log.error(e);
+            throw new IllegalStateException("找不到瓦片 " + file.getPath(), e);
         }
     }
 }

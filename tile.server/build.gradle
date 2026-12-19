@@ -3,13 +3,11 @@ buildscript {
         springBootVersion = "1.5.9.RELEASE"
     }
     repositories {
-        jcenter()
         mavenCentral()
-        maven { url 'http://repo.spring.io/plugins-release' }
+        maven { url 'https://repo.spring.io/plugins-release' }
     }
     dependencies {
         classpath "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
-        classpath 'io.spring.gradle:propdeps-plugin:0.0.9.RELEASE'
     }
 }
 
@@ -38,8 +36,8 @@ description = """tiles project"""
 
 
 repositories {
+    mavenCentral()
     maven { url "https://repo.spring.io/libs-release" }
-    maven { url "http://repo.maven.apache.org/maven2" }
     maven { url "https://artifacts.unidata.ucar.edu/content/repositories/unidata-releases/" }
 }
 

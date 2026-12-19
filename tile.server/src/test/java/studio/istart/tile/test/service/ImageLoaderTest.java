@@ -41,11 +41,11 @@ public class ImageLoaderTest {
     public void cut() throws Exception {
         ImageLoader
                 .builder(new File("/Users/dongyan/Documents/source/thumbnail5.jpg"))
-                .cut(new ZoomLevel(1), new ImageStore());
+                .cut(new ZoomLevel(1), new ImageStore("/tmp/tileforge-test-tiles"));
     }
 
     @Test
     public void cutSub() throws Exception {
-        ImageLoader.cut(new ZoomLevel(0), new ZoomLevel(1), "thumbnail4", new ImageStore());
+        ImageLoader.cut(new ZoomLevel(0), new ZoomLevel(1), "thumbnail4", new ImageStore("/tmp/tileforge-test-tiles"));
     }
 }

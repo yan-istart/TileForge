@@ -1,4 +1,14 @@
 window.onload = function () {
+    var statusNode = document.getElementById("tileStatus");
+    if (statusNode) {
+        if (!imageInfo.name) {
+            statusNode.textContent = imageInfo.message || "还没有切片任务。先调用切片接口，完成后再刷新本页。";
+        } else if (imageInfo.status && imageInfo.status !== "ready") {
+            statusNode.textContent = (imageInfo.message || "切片尚未完成") + "。完成后刷新本页。";
+        } else {
+            statusNode.textContent = "正在查看：" + imageInfo.name;
+        }
+    }
     setTimeout(function () {
         basic_instance.map.updateSize();
         basic_instance.source.refresh();
@@ -12,7 +22,8 @@ window.onload = function () {
  */
 var basic = function (source, maxZoom) {
     this.chartSource = new ol.source.XYZ({
-        url: "http://medical2018.oss-cn-hangzhou.aliyuncs.com/" + imageInfo.name + '_{z}_{x}_{y}.jpg',
+        wrapX: false,
+        url: api_host + "/source/tiles/" + imageInfo.name + "/{z}/{x}_{y}",
         crossOrigin: '',
     });
     this.source = new source(this.chartSource).raster;
@@ -30,8 +41,8 @@ var basic = function (source, maxZoom) {
         view: new ol.View({
             center: ol.proj.transform(
                 [0, 0], 'EPSG:4326', 'EPSG:3857'),
-            zoom: 2,
-            minZoom: 2,
+            zoom: 1,
+            minZoom: 1,
             maxZoom: maxZoom,
         })
     });
@@ -556,7 +567,18 @@ var requestData = function () {
         }
     });
 
-    imageInfo = {maxLevel: 6, name: "thumbnail4"};
+    $.ajax({
+        url: api_host + "/source/current",
+        async: false
+    }).done(function (serviceResult) {
+        if (serviceResult.reCode == 1000 && serviceResult.reData) {
+            imageInfo = serviceResult.reData;
+        } else {
+            imageInfo = {maxLevel: 0, name: "", status: "failed", message: "无法读取当前图片"};
+        }
+    }).fail(function () {
+        imageInfo = {maxLevel: 0, name: "", status: "failed", message: "无法读取当前图片"};
+    });
 }
 
 if (!ol.has.WEBGL) {

@@ -13,7 +13,7 @@ window.onload = function () {
 var basic = function (source, maxZoom) {
     this.chartSource = new ol.source.XYZ({
         wrapX: false,
-        url: "http://medical2018.oss-cn-hangzhou.aliyuncs.com/" + imageInfo.name + '_{z}_{x}_{y}.jpg',
+        url: api_host + "/source/tiles/" + imageInfo.name + "/{z}/{x}_{y}",
         crossOrigin: '',
     });
     this.source = new source(this.chartSource).raster;
@@ -33,8 +33,8 @@ var basic = function (source, maxZoom) {
             extent: ol.proj.transformExtent([-100, 84, 100, -84], 'EPSG:4326', 'EPSG:3857'),
             center: ol.proj.transform(
                 [0, 0], 'EPSG:4326', 'EPSG:3857'),
-            zoom: 2,
-            minZoom: 2,
+            zoom: 1,
+            minZoom: 1,
             maxZoom: maxZoom,
         })
     });
@@ -559,14 +559,25 @@ var requestData = function () {
         }
     });
 
-    imageInfo = {maxLevel: 6, name: "thumbnail4"};
+    $.ajax({
+        url: api_host + "/source/current",
+        async: false
+    }).done(function (serviceResult) {
+        if (serviceResult.reCode == 1000 && serviceResult.reData) {
+            imageInfo = serviceResult.reData;
+        } else {
+            imageInfo = {maxLevel: 0, name: "", status: "failed", message: "无法读取当前图片"};
+        }
+    }).fail(function () {
+        imageInfo = {maxLevel: 0, name: "", status: "failed", message: "无法读取当前图片"};
+    });
 }
 
 if (!ol.has.WEBGL) {
     alert("你的浏览器不支持WEBGL!请尝试使用最新版谷歌浏览器");
 }
 
-var api_host = "http://127.0.0.1:19797";
+var api_host = "http://127.0.0.1:8080";
 var userInfo = {};
 var imageInfo = {};
 var areaInfo = [];

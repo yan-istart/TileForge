@@ -40,19 +40,21 @@ Thank you for your interest in contributing to TileForge! We welcome contributio
 ```bash
 # Fork GitHub上的项目到您的账户
 # 然后克隆到本地
-git clone https://github.com/YOUR_USERNAME/image_map.git
-cd image_map
+git clone https://github.com/YOUR_USERNAME/TileForge.git
+cd TileForge
 ```
 
 2. **设置开发环境**
-```bash
-# 后端环境
-cd tile.server
-./gradlew build
 
-# 前端环境
+先阅读根目录 `README.md`。仓库没有 `gradlew`，编译目标是 Java 8，已验证的构建工具是 Gradle 4.x。
+
+```bash
+# 后端
+cd tile.server
+gradle build
+
+# 前端。优先使用服务自带的 /index；view/ 是另一份页面
 cd ../view
-# 确保有HTTP服务器环境
 ```
 
 3. **创建开发分支**
@@ -153,14 +155,13 @@ Closes #123
 1. 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)
 2. 重要更改记录在 CHANGELOG.md 中
 3. 创建 Release 标签
-4. 发布到相应的包管理器
 
 ### 📞 联系方式
 
 - GitHub Issues: 报告问题和功能请求
 - 邮件: 410561938@qq.com
 - QQ: 410561938
-- 讨论区: 技术讨论和问答
+- GitHub Issues: 使用问题和功能讨论
 
 ---
 
@@ -198,19 +199,21 @@ We welcome feature suggestions:
 ```bash
 # Fork the project on GitHub to your account
 # Then clone locally
-git clone https://github.com/YOUR_USERNAME/image_map.git
-cd image_map
+git clone https://github.com/YOUR_USERNAME/TileForge.git
+cd TileForge
 ```
 
 2. **Setup development environment**
-```bash
-# Backend environment
-cd tile.server
-./gradlew build
 
-# Frontend environment
+Read the root `README.md` first. The repository has no `gradlew`, the compile target is Java 8, and the verified build tool is Gradle 4.x.
+
+```bash
+# Backend
+cd tile.server
+gradle build
+
+# Frontend. Prefer the viewer served at /index. view/ is a separate page.
 cd ../view
-# Ensure HTTP server environment
 ```
 
 3. **Create development branch**
@@ -311,11 +314,10 @@ Look for Issues labeled "good first issue" - these are usually suitable for new 
 1. Version numbers follow [Semantic Versioning](https://semver.org/)
 2. Important changes recorded in CHANGELOG.md
 3. Create Release tags
-4. Publish to relevant package managers
 
 ### 📞 Contact
 
 - GitHub Issues: Report problems and feature requests
 - Email: 410561938@qq.com
 - QQ: 410561938
-- Discussions: Technical discussions and Q&A 
+- GitHub Issues: usage questions and feature discussion 

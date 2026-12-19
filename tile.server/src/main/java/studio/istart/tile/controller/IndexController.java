@@ -13,8 +13,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class IndexController {
 
+    /**
+     * 打开查看页。页面文件是静态资源 {@code index.html}，这里转到真实地址。
+     *
+     * @return 查看页跳转
+     */
     @GetMapping("/index")
     public String index(){
-        return "index";
+        return "redirect:/index.html";
     }
 }

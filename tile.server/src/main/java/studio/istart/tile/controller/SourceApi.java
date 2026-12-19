@@ -49,26 +49,49 @@ public class SourceApi {
             return BaseServiceResult.builder().build(ResultTypeEnum.PARAM_IS_ILLEGALITY, "baseDir 不存在");
         }
 
-        ConfigService.baseDir = baseDir;
-
         File sourceFile = new File(localFilePath);
         if (!sourceFile.exists()) {
             return BaseServiceResult.builder()
                     .build(ResultTypeEnum.FILE_IS_NOT_FOUND, "", "图片不存在");
         }
         ImageLoader imageLoader = ImageLoader.builder(sourceFile);
+        final String imageId = imageLoader.getName();
+        final int maxZoomLevel = imageLoader.getMaxZoomLevel();
+        ConfigService.markCutting(baseDir, imageId, maxZoomLevel);
         new Thread(() -> {
             try {
-                imageLoader.cut(new ZoomLevel(1), new ImageStore());
+                imageLoader.cut(new ZoomLevel(1), new ImageStore(baseDir));
+                ConfigService.markReady();
             } catch (Exception e) {
                 log.error(e.getMessage(), e);
+                ConfigService.markFailed(e.getMessage());
             }
         }).start();
 
         return BaseServiceResult.builder()
                 .build(ResultTypeEnum.SUCCESS,
-                        new ImageInfo(imageLoader.getName(), imageLoader.getMaxZoomLevel()),
+                        new ImageInfo(imageId, maxZoomLevel, maxZoomLevel, ConfigService.status, ConfigService.message),
                         "图片正在处理，请查看服务器日志");
+    }
+
+    /**
+     * 返回当前切片任务，供查看页决定加载哪一张图。
+     *
+     * @return 当前图片名、最大层级和任务状态
+     */
+    @RequestMapping(value = "/current", method = RequestMethod.GET)
+    public BaseServiceResult current() {
+        if (ConfigService.imageId == null) {
+            return BaseServiceResult.builder()
+                    .build(ResultTypeEnum.SUCCESS,
+                            new ImageInfo("", 0, 0, ConfigService.status, ConfigService.message),
+                            ConfigService.message);
+        }
+        return BaseServiceResult.builder()
+                .build(ResultTypeEnum.SUCCESS,
+                        new ImageInfo(ConfigService.imageId, ConfigService.maxZoomLevel, ConfigService.maxZoomLevel,
+                                ConfigService.status, ConfigService.message),
+                        ConfigService.message);
     }
 
     /**
@@ -91,10 +114,13 @@ public class SourceApi {
         URI fileUri = Paths.get(ConfigService.baseDir, imageId, zLevel, xy + ".jpg").toUri();
         log.info("img uri:{}", fileUri);
         File file = new File(fileUri);
+        if (!file.isFile()) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
         try (FileInputStream inputStream = new FileInputStream(file)) {
             byte[] data = new byte[(int) file.length()];
             inputStream.read(data);
-            inputStream.close();
 
             response.setContentType("image/jpg");
             response.setHeader("Access-Control-Allow-Origin", "*");
@@ -102,15 +128,25 @@ public class SourceApi {
             OutputStream stream = response.getOutputStream();
             stream.write(data);
             stream.flush();
-            stream.close();
         }
     }
 }
 
+/**
+ * 当前查看任务的图片信息。
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 class ImageInfo {
+    /** 图片名称，不含后缀。 */
     private String name;
+    /** 最大缩放层级。查看页沿用这个字段名读取。 */
+    private int maxLevel;
+    /** 与 {@code maxLevel} 相同，兼容切片接口原先返回的字段名。 */
     private int maxZoomLevel;
+    /** 任务状态：idle、cutting、ready、failed。 */
+    private String status;
+    /** 给查看页显示的说明。 */
+    private String message;
 }
